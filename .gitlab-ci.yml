@@ -1,0 +1,50 @@
+stages:
+  - lint
+  - test
+  - build
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - api/node_modules/
+    - web/node_modules/
+    - .npm/
+
+api:lint:
+  stage: lint
+  image: node:22-alpine
+  script:
+    - cd api && npm ci && npm run lint && npm run typecheck
+
+web:lint:
+  stage: lint
+  image: node:22-alpine
+  script:
+    - cd web && npm ci && npm run lint && npm run typecheck
+
+api:test:
+  stage: test
+  image: node:22-alpine
+  script:
+    - cd api && npm ci && npm test
+
+web:test:
+  stage: test
+  image: node:22-alpine
+  script:
+    - cd web && npm ci && npm test
+
+api:build:
+  stage: build
+  image: node:22-alpine
+  script:
+    - cd api && npm ci && npm run build
+
+web:build:
+  stage: build
+  image: node:22-alpine
+  script:
+    - cd web && npm ci && npm run build
