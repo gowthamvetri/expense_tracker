@@ -56,7 +56,7 @@ export function LoginForm() {
           Enter your email and password to access your family ledger
         </CardDescription>
       </CardHeader>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <CardContent className="space-y-4">
           {login.isError ? (
             <div

@@ -113,25 +113,32 @@ export function DashboardView() {
   } satisfies ChartConfig;
 
   const dailyChartCard = (
-    <Card className="h-full">
+    <Card className="h-full min-w-0 overflow-hidden">
       <CardHeader>
         <CardTitle>Daily spending</CardTitle>
       </CardHeader>
-      <CardContent className="h-64">
-        <ChartContainer config={chartConfig} className="h-full w-full">
-          <BarChart data={chartData}>
+      <CardContent className="min-w-0">
+        <ChartContainer
+          config={chartConfig}
+          className="h-[240px] w-full min-w-0 aspect-auto"
+        >
+          <BarChart
+            data={chartData}
+            margin={{ top: 4, right: 4, left: -12, bottom: 0 }}
+          >
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="day"
               tickLine={false}
               axisLine={false}
               fontSize={11}
+              minTickGap={14}
             />
             <YAxis
               tickLine={false}
               axisLine={false}
               fontSize={11}
-              width={52}
+              width={48}
               tickFormatter={(v) => `₹${v}`}
             />
             <ChartTooltip
@@ -158,11 +165,11 @@ export function DashboardView() {
   );
 
   const categoryCard = (
-    <Card className="h-full">
+    <Card className="h-full min-w-0 overflow-hidden">
       <CardHeader>
         <CardTitle>By category</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="min-w-0 space-y-3">
         {topCategories.map((cat) => {
           const pct = summary.totalMinor
             ? Math.round((cat.totalMinor / summary.totalMinor) * 100)
@@ -174,9 +181,9 @@ export function DashboardView() {
           const meta = CATEGORY_META[cat.category] ?? CATEGORY_META.other;
           return (
             <div key={cat.category} className="space-y-1">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium">{meta.label}</span>
-                <span className="text-muted-foreground tabular-nums">
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <span className="truncate font-medium">{meta.label}</span>
+                <span className="shrink-0 text-muted-foreground tabular-nums">
                   <MoneyText
                     amountMinor={cat.totalMinor}
                     currency={summary.currency}
@@ -287,7 +294,7 @@ export function DashboardView() {
           </div>
 
           {/* Mobile / tablet stacked layout */}
-          <div className="grid gap-6 lg:hidden">
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:hidden">
             {dailyChartCard}
             {categoryCard}
           </div>
