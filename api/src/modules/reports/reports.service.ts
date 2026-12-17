@@ -59,6 +59,7 @@ export interface MonthlySummaryResponse {
   daily: Array<{
     date: string;
     totalMinor: number;
+    incomeMinor: number;
     count: number;
   }>;
 }
@@ -172,7 +173,12 @@ export class ReportsService {
             totalMinor: number;
             count: number;
           }>;
-          daily: Array<{ _id: string; totalMinor: number; count: number }>;
+          daily: Array<{
+            _id: string;
+            totalMinor: number;
+            incomeMinor: number;
+            count: number;
+          }>;
         }>([
           {
             $match: {
@@ -231,7 +237,6 @@ export class ReportsService {
                 { $sort: { totalMinor: -1 } },
               ],
               daily: [
-                { $match: { type: { $ne: 'income' } } },
                 {
                   $group: {
                     _id: {
@@ -241,7 +246,24 @@ export class ReportsService {
                         timezone: 'UTC',
                       },
                     },
-                    totalMinor: { $sum: '$amountMinor' },
+                    totalMinor: {
+                      $sum: {
+                        $cond: [
+                          { $ne: ['$type', 'income'] },
+                          '$amountMinor',
+                          0,
+                        ],
+                      },
+                    },
+                    incomeMinor: {
+                      $sum: {
+                        $cond: [
+                          { $eq: ['$type', 'income'] },
+                          '$amountMinor',
+                          0,
+                        ],
+                      },
+                    },
                     count: { $sum: 1 },
                   },
                 },
@@ -307,9 +329,16 @@ export class ReportsService {
       };
     });
 
-    const dailyMap = new Map<string, { totalMinor: number; count: number }>();
+    const dailyMap = new Map<
+      string,
+      { totalMinor: number; incomeMinor: number; count: number }
+    >();
     for (const d of facet.daily) {
-      dailyMap.set(d._id, { totalMinor: d.totalMinor, count: d.count });
+      dailyMap.set(d._id, {
+        totalMinor: d.totalMinor,
+        incomeMinor: d.incomeMinor,
+        count: d.count,
+      });
     }
 
     const daily: MonthlySummaryResponse['daily'] = [];
@@ -319,6 +348,7 @@ export class ReportsService {
       daily.push({
         date: dateStr,
         totalMinor: found?.totalMinor ?? 0,
+        incomeMinor: found?.incomeMinor ?? 0,
         count: found?.count ?? 0,
       });
     }

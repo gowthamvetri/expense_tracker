@@ -31,6 +31,7 @@ export interface MonthlySummary {
   daily: Array<{
     date: string;
     totalMinor: number;
+    incomeMinor: number;
     count: number;
   }>;
 }

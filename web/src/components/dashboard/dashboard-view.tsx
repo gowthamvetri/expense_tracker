@@ -38,6 +38,8 @@ import {
 import {
   ChartConfig,
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
@@ -97,8 +99,8 @@ export function DashboardView() {
   const chartData = summary.daily.map((d) => ({
     day: d.date.slice(-2),
     date: d.date,
-    amount: d.totalMinor / 100,
-    totalMinor: d.totalMinor,
+    expense: d.totalMinor / 100,
+    income: (d.incomeMinor ?? 0) / 100,
   }));
 
   const topCategories = summary.byCategory.slice(0, 6);
@@ -106,16 +108,20 @@ export function DashboardView() {
   const maxMemberMinor = summary.byMember[0]?.totalMinor || 1;
 
   const chartConfig = {
-    amount: {
+    expense: {
       label: 'Spent',
-      color: 'var(--primary)',
+      color: 'var(--chart-1)',
+    },
+    income: {
+      label: 'Income',
+      color: 'var(--chart-2)',
     },
   } satisfies ChartConfig;
 
   const dailyChartCard = (
     <Card className="h-full min-w-0 overflow-hidden">
       <CardHeader>
-        <CardTitle>Daily spending</CardTitle>
+        <CardTitle>Daily spending & income</CardTitle>
       </CardHeader>
       <CardContent className="min-w-0">
         <ChartContainer
@@ -153,9 +159,15 @@ export function DashboardView() {
                 />
               }
             />
+            <ChartLegend content={<ChartLegendContent />} />
             <Bar
-              dataKey="amount"
-              fill="var(--color-amount)"
+              dataKey="expense"
+              fill="var(--color-expense)"
+              radius={[4, 4, 0, 0]}
+            />
+            <Bar
+              dataKey="income"
+              fill="var(--color-income)"
               radius={[4, 4, 0, 0]}
             />
           </BarChart>
