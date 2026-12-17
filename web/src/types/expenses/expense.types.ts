@@ -1,3 +1,6 @@
+export const TRANSACTION_TYPES = ['expense', 'income'] as const;
+export type TransactionType = (typeof TRANSACTION_TYPES)[number];
+
 export const EXPENSE_CATEGORIES = [
   'food',
   'groceries',
@@ -15,6 +18,26 @@ export const EXPENSE_CATEGORIES = [
 
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
+export const INCOME_CATEGORIES = [
+  'salary',
+  'freelance',
+  'business',
+  'investment',
+  'gift',
+  'refund',
+  'other_income',
+] as const;
+
+export type IncomeCategory = (typeof INCOME_CATEGORIES)[number];
+
+export const ALL_TRANSACTION_CATEGORIES = [
+  ...EXPENSE_CATEGORIES,
+  ...INCOME_CATEGORIES,
+] as const;
+
+export type TransactionCategory =
+  (typeof ALL_TRANSACTION_CATEGORIES)[number];
+
 export const PAYMENT_METHODS = [
   'cash',
   'upi',
@@ -28,10 +51,11 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export interface Expense {
   id: string;
   familyId: string;
+  type: TransactionType;
   title: string;
   amountMinor: number;
   currency: 'INR';
-  category: ExpenseCategory;
+  category: TransactionCategory;
   expenseDate: string;
   paymentMethod?: PaymentMethod;
   notes?: string;
@@ -49,6 +73,7 @@ export interface Expense {
 }
 
 export interface ExpenseFilters {
+  type?: TransactionType;
   page?: number;
   limit?: number;
   month?: string;
@@ -62,9 +87,10 @@ export interface ExpenseFilters {
 }
 
 export interface CreateExpensePayload {
+  type?: TransactionType;
   title: string;
   amountMinor: number;
-  category: ExpenseCategory;
+  category: TransactionCategory;
   expenseDate: string;
   paymentMethod?: PaymentMethod;
   notes?: string;

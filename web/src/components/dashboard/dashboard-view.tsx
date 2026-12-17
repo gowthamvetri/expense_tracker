@@ -225,15 +225,34 @@ export function DashboardView() {
           label="Total spent"
           value={
             <MoneyText
-              amountMinor={summary.totalMinor}
+              amountMinor={summary.totalExpenseMinor ?? summary.totalMinor}
               currency={summary.currency}
             />
           }
+          sublabel={vsLastMonth}
           icon={<IndianRupee className="h-4 w-4" />}
         />
         <StatCard
-          label="Transactions"
-          value={summary.transactionCount}
+          label="Total income"
+          value={
+            <span className="text-emerald-600 dark:text-emerald-400">
+              <MoneyText
+                amountMinor={summary.totalIncomeMinor ?? 0}
+                currency={summary.currency}
+              />
+            </span>
+          }
+          icon={<TrendingUp className="h-4 w-4" />}
+        />
+        <StatCard
+          label="Net balance"
+          value={
+            <MoneyText
+              amountMinor={summary.netBalanceMinor ?? -summary.totalMinor}
+              currency={summary.currency}
+            />
+          }
+          sublabel={`${summary.transactionCount} transactions`}
           icon={<Receipt className="h-4 w-4" />}
         />
         <StatCard
@@ -256,18 +275,6 @@ export function DashboardView() {
             )
           }
           icon={<Tag className="h-4 w-4" />}
-        />
-        <StatCard
-          label="Month comparison"
-          value={
-            prevTotal > 0 ? (
-              <MoneyText amountMinor={prevTotal} currency={summary.currency} />
-            ) : (
-              '—'
-            )
-          }
-          sublabel={vsLastMonth}
-          icon={<TrendingUp className="h-4 w-4" />}
         />
       </div>
 

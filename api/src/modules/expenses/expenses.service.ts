@@ -3,6 +3,12 @@ import { InjectModel } from '@nestjs/mongoose';
 import { DateTime } from 'luxon';
 import { Model, Types } from 'mongoose';
 import { ERROR_CODES } from '../../common/constants/error-codes';
+import {
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
+  TransactionCategory,
+  TransactionType,
+} from '../../common/constants/expense-categories';
 import { AppException } from '../../common/exceptions/app.exception';
 import { parseCalendarDateToUtcMidnight } from '../../common/utils/date.util';
 import { FamiliesService } from '../families/families.service';
@@ -27,6 +33,22 @@ export class ExpensesService {
     private readonly membershipsService: MembershipsService,
     private readonly usersService: UsersService,
   ) {}
+
+  private validateCategoryForType(
+    type: TransactionType,
+    category: TransactionCategory,
+  ): void {
+    const allowed: readonly string[] =
+      type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+    if (!allowed.includes(category)) {
+      throw new AppException(
+        ERROR_CODES.VALIDATION_ERROR,
+        HttpStatus.BAD_REQUEST,
+        `Category "${category}" is not valid for ${type}`,
+        [{ field: 'category', message: `invalid category for ${type}` }],
+      );
+    }
+  }
 
   private validateExpenseDateBounds(dateStr: string, timezone: string): Date {
     const parsed = parseCalendarDateToUtcMidnight(dateStr);
@@ -67,6 +89,9 @@ export class ExpensesService {
       );
     }
 
+    const type: TransactionType = dto.type ?? 'expense';
+    this.validateCategoryForType(type, dto.category);
+
     const expenseDate = this.validateExpenseDateBounds(
       dto.expenseDate,
       family.timezone,
@@ -75,6 +100,7 @@ export class ExpensesService {
     const created = await this.expenseModel.create({
       familyId: new Types.ObjectId(familyId),
       createdBy: new Types.ObjectId(userId),
+      type,
       title: dto.title,
       amountMinor: dto.amountMinor,
       currency: family.currency,
@@ -231,9 +257,14 @@ export class ExpensesService {
       );
     }
 
+    const nextType: TransactionType = dto.type ?? doc.type ?? 'expense';
+    const nextCategory: TransactionCategory = dto.category ?? doc.category;
+    this.validateCategoryForType(nextType, nextCategory);
+
+    doc.type = nextType;
+    doc.category = nextCategory;
     if (dto.title !== undefined) doc.title = dto.title;
     if (dto.amountMinor !== undefined) doc.amountMinor = dto.amountMinor;
-    if (dto.category !== undefined) doc.category = dto.category;
     if (dto.paymentMethod !== undefined) doc.paymentMethod = dto.paymentMethod;
     if (dto.notes !== undefined) doc.notes = dto.notes;
     if (dto.expenseDate !== undefined) {

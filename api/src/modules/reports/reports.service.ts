@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Response } from 'express';
 import { Model, Types } from 'mongoose';
-import { ExpenseCategory } from '../../common/constants/expense-categories';
+import { TransactionCategory } from '../../common/constants/expense-categories';
 import { ERROR_CODES } from '../../common/constants/error-codes';
 import { AppException } from '../../common/exceptions/app.exception';
 import {
@@ -38,11 +38,14 @@ export interface MonthlySummaryResponse {
   month: string;
   currency: 'INR';
   totalMinor: number;
+  totalExpenseMinor: number;
+  totalIncomeMinor: number;
+  netBalanceMinor: number;
   transactionCount: number;
   previousMonthTotalMinor: number;
-  topCategory: { category: ExpenseCategory; totalMinor: number } | null;
+  topCategory: { category: TransactionCategory; totalMinor: number } | null;
   byCategory: Array<{
-    category: ExpenseCategory;
+    category: TransactionCategory;
     totalMinor: number;
     count: number;
   }>;
@@ -154,9 +157,13 @@ export class ReportsService {
     const [facetResult, prevTotals] = await Promise.all([
       this.expenseModel
         .aggregate<{
-          totals: Array<{ totalMinor: number; count: number }>;
+          totals: Array<{
+            totalExpenseMinor: number;
+            totalIncomeMinor: number;
+            count: number;
+          }>;
           byCategory: Array<{
-            _id: ExpenseCategory;
+            _id: TransactionCategory;
             totalMinor: number;
             count: number;
           }>;
@@ -179,12 +186,30 @@ export class ReportsService {
                 {
                   $group: {
                     _id: null,
-                    totalMinor: { $sum: '$amountMinor' },
+                    totalExpenseMinor: {
+                      $sum: {
+                        $cond: [
+                          { $ne: ['$type', 'income'] },
+                          '$amountMinor',
+                          0,
+                        ],
+                      },
+                    },
+                    totalIncomeMinor: {
+                      $sum: {
+                        $cond: [
+                          { $eq: ['$type', 'income'] },
+                          '$amountMinor',
+                          0,
+                        ],
+                      },
+                    },
                     count: { $sum: 1 },
                   },
                 },
               ],
               byCategory: [
+                { $match: { type: { $ne: 'income' } } },
                 {
                   $group: {
                     _id: '$category',
@@ -195,6 +220,7 @@ export class ReportsService {
                 { $sort: { totalMinor: -1, _id: 1 } },
               ],
               byMember: [
+                { $match: { type: { $ne: 'income' } } },
                 {
                   $group: {
                     _id: '$createdBy',
@@ -205,6 +231,7 @@ export class ReportsService {
                 { $sort: { totalMinor: -1 } },
               ],
               daily: [
+                { $match: { type: { $ne: 'income' } } },
                 {
                   $group: {
                     _id: {
@@ -229,6 +256,7 @@ export class ReportsService {
           {
             $match: {
               familyId: familyObjId,
+              type: { $ne: 'income' },
               expenseDate: { $gte: prevRange.start, $lt: prevRange.end },
             },
           },
@@ -244,7 +272,10 @@ export class ReportsService {
       daily: [],
     };
 
-    const totalMinor = facet.totals[0]?.totalMinor ?? 0;
+    const totalExpenseMinor = facet.totals[0]?.totalExpenseMinor ?? 0;
+    const totalIncomeMinor = facet.totals[0]?.totalIncomeMinor ?? 0;
+    const netBalanceMinor = totalIncomeMinor - totalExpenseMinor;
+    const totalMinor = totalExpenseMinor;
     const transactionCount = facet.totals[0]?.count ?? 0;
     const previousMonthTotalMinor = prevTotals[0]?.totalMinor ?? 0;
 
@@ -296,6 +327,9 @@ export class ReportsService {
       month: monthKey,
       currency: family.currency,
       totalMinor,
+      totalExpenseMinor,
+      totalIncomeMinor,
+      netBalanceMinor,
       transactionCount,
       previousMonthTotalMinor,
       topCategory,

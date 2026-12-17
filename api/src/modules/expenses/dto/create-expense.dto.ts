@@ -11,8 +11,10 @@ import {
   MinLength,
 } from 'class-validator';
 import {
-  EXPENSE_CATEGORIES,
-  ExpenseCategory,
+  ALL_TRANSACTION_CATEGORIES,
+  TRANSACTION_TYPES,
+  TransactionCategory,
+  TransactionType,
 } from '../../../common/constants/expense-categories';
 import {
   PAYMENT_METHODS,
@@ -20,6 +22,10 @@ import {
 } from '../../../common/constants/payment-methods';
 
 export class CreateExpenseDto {
+  @IsOptional()
+  @IsIn(TRANSACTION_TYPES)
+  type: TransactionType = 'expense';
+
   @IsString()
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @MinLength(1)
@@ -32,8 +38,8 @@ export class CreateExpenseDto {
   @Max(1_000_000_000)
   amountMinor!: number;
 
-  @IsIn(EXPENSE_CATEGORIES)
-  category!: ExpenseCategory;
+  @IsIn(ALL_TRANSACTION_CATEGORIES)
+  category!: TransactionCategory;
 
   @IsString()
   @Matches(/^\d{4}-\d{2}-\d{2}$/, {

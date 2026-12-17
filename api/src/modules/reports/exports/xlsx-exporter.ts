@@ -6,6 +6,7 @@ import { Expense } from '../../expenses/schemas/expense.schema';
 
 type ExportExpenseRow = Pick<
   Expense,
+  | 'type'
   | 'expenseDate'
   | 'title'
   | 'category'
@@ -33,6 +34,7 @@ export async function streamExpensesXlsx(
 
   sheet.columns = [
     { header: 'Date', key: 'date', width: 14 },
+    { header: 'Type', key: 'type', width: 12 },
     { header: 'Title', key: 'title', width: 32 },
     { header: 'Category', key: 'category', width: 16 },
     { header: 'Amount', key: 'amount', width: 16 },
@@ -58,8 +60,10 @@ export async function streamExpensesXlsx(
     const ymd = formatUtcDateToYmd(new Date(doc.expenseDate));
     const dateObj = new Date(`${ymd}T00:00:00.000Z`);
 
+    const isIncome = doc.type === 'income';
     const row = sheet.addRow({
       date: dateObj,
+      type: isIncome ? 'Income' : 'Expense',
       title: doc.title,
       category: doc.category,
       amount: minorToMajorNumber(doc.amountMinor),
@@ -68,7 +72,7 @@ export async function streamExpensesXlsx(
       member: memberName,
     });
     row.getCell(1).numFmt = 'dd-mmm-yyyy';
-    row.getCell(4).numFmt = '"₹"#,##0.00';
+    row.getCell(5).numFmt = '"₹"#,##0.00';
     row.commit();
 
     const catEntry = byCategory.get(doc.category) ?? { totalMinor: 0, count: 0 };
@@ -92,17 +96,17 @@ export async function streamExpensesXlsx(
     amount:
       rowCount > 0
         ? {
-            formula: `SUM(D2:D${lastDataRow})`,
+            formula: `SUM(E2:E${lastDataRow})`,
             result: minorToMajorNumber(totalMinor),
           }
         : 0,
   });
   totalRow.font = { bold: true };
-  totalRow.getCell(4).numFmt = '"₹"#,##0.00';
+  totalRow.getCell(5).numFmt = '"₹"#,##0.00';
   totalRow.commit();
 
   if (rowCount > 0) {
-    sheet.autoFilter = `A1:G${lastDataRow}`;
+    sheet.autoFilter = `A1:H${lastDataRow}`;
   }
   await sheet.commit();
 

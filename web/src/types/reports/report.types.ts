@@ -1,4 +1,4 @@
-import { Expense, ExpenseCategory } from '../expenses/expense.types';
+import { Expense, TransactionCategory } from '../expenses/expense.types';
 
 export interface MonthListItem {
   month: string;
@@ -10,11 +10,14 @@ export interface MonthlySummary {
   month: string;
   currency: 'INR';
   totalMinor: number;
+  totalExpenseMinor: number;
+  totalIncomeMinor: number;
+  netBalanceMinor: number;
   transactionCount: number;
   previousMonthTotalMinor: number;
-  topCategory: { category: ExpenseCategory; totalMinor: number } | null;
+  topCategory: { category: TransactionCategory; totalMinor: number } | null;
   byCategory: Array<{
-    category: ExpenseCategory;
+    category: TransactionCategory;
     totalMinor: number;
     count: number;
   }>;

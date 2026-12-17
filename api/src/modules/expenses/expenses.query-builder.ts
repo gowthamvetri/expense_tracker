@@ -2,8 +2,8 @@ import { HttpStatus } from '@nestjs/common';
 import { FilterQuery, Types } from 'mongoose';
 import { ERROR_CODES } from '../../common/constants/error-codes';
 import {
-  EXPENSE_CATEGORIES,
-  ExpenseCategory,
+  ALL_TRANSACTION_CATEGORIES,
+  TransactionCategory,
 } from '../../common/constants/expense-categories';
 import { AppException } from '../../common/exceptions/app.exception';
 import {
@@ -15,18 +15,22 @@ import { escapeRegex } from '../../common/utils/escape-regex.util';
 import { ListExpensesQueryDto } from './dto/list-expenses-query.dto';
 import { ExpenseDocument } from './schemas/expense.schema';
 
-const VALID_CATEGORY_SET = new Set<string>(EXPENSE_CATEGORIES);
+const VALID_CATEGORY_SET = new Set<string>(ALL_TRANSACTION_CATEGORIES);
 
 export function buildExpenseFilterQuery(
   familyId: string,
   query: Pick<
     ListExpensesQueryDto,
-    'month' | 'from' | 'to' | 'category' | 'memberId' | 'q'
+    'type' | 'month' | 'from' | 'to' | 'category' | 'memberId' | 'q'
   >,
 ): FilterQuery<ExpenseDocument> {
   const filter: FilterQuery<ExpenseDocument> = {
     familyId: new Types.ObjectId(familyId),
   };
+
+  if (query.type) {
+    filter.type = query.type;
+  }
 
   if (query.month) {
     const { year, month } = parseMonthString(query.month);
@@ -61,7 +65,7 @@ export function buildExpenseFilterQuery(
       }
     }
     if (categories.length > 0) {
-      filter.category = { $in: categories as ExpenseCategory[] };
+      filter.category = { $in: categories as TransactionCategory[] };
     }
   }
 

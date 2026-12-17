@@ -14,10 +14,14 @@ import {
 import { useActiveFamily } from '@/hooks/families/use-active-family';
 import { useMembers } from '@/hooks/families/use-families';
 import { useDebounce } from '@/hooks/use-debounce';
-import { EXPENSE_CATEGORIES } from '@/types/expenses/expense.types';
+import {
+  ALL_TRANSACTION_CATEGORIES,
+  TransactionType,
+} from '@/types/expenses/expense.types';
 import { CATEGORY_META } from './categories';
 
 interface ExpenseFiltersBarProps {
+  type?: TransactionType;
   q?: string;
   category?: string;
   memberId?: string;
@@ -25,6 +29,7 @@ interface ExpenseFiltersBarProps {
   order?: 'asc' | 'desc';
   showSort?: boolean;
   onChange: (patch: {
+    type?: TransactionType;
     q?: string;
     category?: string;
     memberId?: string;
@@ -35,6 +40,7 @@ interface ExpenseFiltersBarProps {
 }
 
 export function ExpenseFiltersBar({
+  type,
   q = '',
   category = '',
   memberId = '',
@@ -60,7 +66,7 @@ export function ExpenseFiltersBar({
     }
   }, [debouncedSearch, q, onChange]);
 
-  const hasFilters = Boolean(q || category || memberId);
+  const hasFilters = Boolean(type || q || category || memberId);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -75,6 +81,24 @@ export function ExpenseFiltersBar({
       </div>
 
       <Select
+        value={type || 'all'}
+        onValueChange={(v) =>
+          onChange({
+            type: v === 'all' ? undefined : (v as TransactionType),
+          })
+        }
+      >
+        <SelectTrigger className="w-[130px]">
+          <SelectValue placeholder="Type" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All types</SelectItem>
+          <SelectItem value="expense">Expenses</SelectItem>
+          <SelectItem value="income">Income</SelectItem>
+        </SelectContent>
+      </Select>
+
+      <Select
         value={category || 'all'}
         onValueChange={(v) =>
           onChange({ category: v === 'all' ? undefined : v })
@@ -85,7 +109,7 @@ export function ExpenseFiltersBar({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">All categories</SelectItem>
-          {EXPENSE_CATEGORIES.map((cat) => (
+          {ALL_TRANSACTION_CATEGORIES.map((cat) => (
             <SelectItem key={cat} value={cat}>
               {CATEGORY_META[cat].label}
             </SelectItem>

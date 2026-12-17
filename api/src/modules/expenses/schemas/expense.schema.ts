@@ -1,8 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Types } from 'mongoose';
 import {
-  EXPENSE_CATEGORIES,
-  ExpenseCategory,
+  ALL_TRANSACTION_CATEGORIES,
+  TRANSACTION_TYPES,
+  TransactionCategory,
+  TransactionType,
 } from '../../../common/constants/expense-categories';
 import {
   PAYMENT_METHODS,
@@ -18,6 +20,9 @@ export class Expense {
 
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   createdBy!: Types.ObjectId;
+
+  @Prop({ required: true, enum: TRANSACTION_TYPES, default: 'expense' })
+  type!: TransactionType;
 
   @Prop({ required: true, trim: true, minlength: 1, maxlength: 120 })
   title!: string;
@@ -36,8 +41,8 @@ export class Expense {
   @Prop({ required: true, enum: ['INR'], default: 'INR' })
   currency!: 'INR';
 
-  @Prop({ required: true, enum: EXPENSE_CATEGORIES })
-  category!: ExpenseCategory;
+  @Prop({ required: true, enum: ALL_TRANSACTION_CATEGORIES })
+  category!: TransactionCategory;
 
   @Prop({ required: true })
   expenseDate!: Date;
@@ -54,6 +59,7 @@ export class Expense {
 
 export const ExpenseSchema = SchemaFactory.createForClass(Expense);
 ExpenseSchema.index({ familyId: 1, expenseDate: -1, _id: -1 });
+ExpenseSchema.index({ familyId: 1, type: 1, expenseDate: -1 });
 ExpenseSchema.index({ familyId: 1, createdBy: 1, expenseDate: -1 });
 ExpenseSchema.index({ familyId: 1, category: 1, expenseDate: -1 });
 ExpenseSchema.index({ familyId: 1, amountMinor: -1 });

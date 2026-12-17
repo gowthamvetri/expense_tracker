@@ -116,10 +116,20 @@ export function ExpenseTable({
                   </div>
                 </TableCell>
                 <TableCell className="text-right">
-                  <MoneyText
-                    amountMinor={exp.amountMinor}
-                    currency={exp.currency}
-                  />
+                  {exp.type === 'income' ? (
+                    <span className="text-emerald-600 dark:text-emerald-400">
+                      +
+                      <MoneyText
+                        amountMinor={exp.amountMinor}
+                        currency={exp.currency}
+                      />
+                    </span>
+                  ) : (
+                    <MoneyText
+                      amountMinor={exp.amountMinor}
+                      currency={exp.currency}
+                    />
+                  )}
                 </TableCell>
                 <TableCell
                   onClick={(e) => e.stopPropagation()}

@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils';
-import { ExpenseCategory } from '@/types/expenses/expense.types';
+import { TransactionCategory } from '@/types/expenses/expense.types';
 import { CATEGORY_META } from './categories';
 
 interface CategoryChipProps {
-  category: ExpenseCategory;
+  category: TransactionCategory;
   className?: string;
 }
 

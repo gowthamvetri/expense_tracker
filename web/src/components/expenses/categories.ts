@@ -1,19 +1,24 @@
 import {
+  Briefcase,
   Car,
   Clapperboard,
   Droplets,
+  Gift,
   GraduationCap,
   HeartPulse,
   Home,
+  Laptop,
   LucideIcon,
   MoreHorizontal,
+  RotateCcw,
   ShoppingBag,
   ShoppingBasket,
+  TrendingUp,
   Utensils,
   Wrench,
   Zap,
 } from 'lucide-react';
-import { ExpenseCategory } from '@/types/expenses/expense.types';
+import { TransactionCategory } from '@/types/expenses/expense.types';
 
 export interface CategoryMeta {
   label: string;
@@ -22,7 +27,7 @@ export interface CategoryMeta {
   dotColor: string;
 }
 
-export const CATEGORY_META: Record<ExpenseCategory, CategoryMeta> = {
+export const CATEGORY_META: Record<TransactionCategory, CategoryMeta> = {
   food: {
     label: 'Food',
     icon: Utensils,
@@ -94,5 +99,47 @@ export const CATEGORY_META: Record<ExpenseCategory, CategoryMeta> = {
     icon: MoreHorizontal,
     chipClass: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300',
     dotColor: '#737373',
+  },
+  salary: {
+    label: 'Salary',
+    icon: Briefcase,
+    chipClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+    dotColor: '#059669',
+  },
+  freelance: {
+    label: 'Freelance',
+    icon: Laptop,
+    chipClass: 'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300',
+    dotColor: '#0d9488',
+  },
+  business: {
+    label: 'Business',
+    icon: Briefcase,
+    chipClass: 'bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
+    dotColor: '#0284c7',
+  },
+  investment: {
+    label: 'Investment',
+    icon: TrendingUp,
+    chipClass: 'bg-lime-50 text-lime-700 dark:bg-lime-950 dark:text-lime-300',
+    dotColor: '#65a30d',
+  },
+  gift: {
+    label: 'Gift',
+    icon: Gift,
+    chipClass: 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+    dotColor: '#e11d48',
+  },
+  refund: {
+    label: 'Refund',
+    icon: RotateCcw,
+    chipClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+    dotColor: '#d97706',
+  },
+  other_income: {
+    label: 'Other Income',
+    icon: MoreHorizontal,
+    chipClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+    dotColor: '#10b981',
   },
 };

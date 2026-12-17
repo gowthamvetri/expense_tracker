@@ -6,6 +6,7 @@ import { Expense } from '../../expenses/schemas/expense.schema';
 
 type ExportExpenseRow = Pick<
   Expense,
+  | 'type'
   | 'expenseDate'
   | 'title'
   | 'category'
@@ -25,6 +26,7 @@ export async function streamExpensesCsv(
   res.write(
     formatCsvRow([
       'Date',
+      'Type',
       'Title',
       'Category',
       'Amount',
@@ -34,14 +36,21 @@ export async function streamExpensesCsv(
     ]),
   );
 
-  let totalMinor = 0;
+  let totalExpenseMinor = 0;
+  let totalIncomeMinor = 0;
 
   for await (const doc of cursor) {
-    totalMinor += doc.amountMinor;
+    const isIncome = doc.type === 'income';
+    if (isIncome) {
+      totalIncomeMinor += doc.amountMinor;
+    } else {
+      totalExpenseMinor += doc.amountMinor;
+    }
     const memberName = usersMap.get(doc.createdBy.toString()) ?? 'Former member';
     res.write(
       formatCsvRow([
         formatUtcDateToYmd(new Date(doc.expenseDate)),
+        isIncome ? 'Income' : 'Expense',
         doc.title,
         doc.category,
         formatMinorToMajorDecimal(doc.amountMinor),
@@ -55,10 +64,35 @@ export async function streamExpensesCsv(
   res.write('\r\n');
   res.write(
     formatCsvRow([
-      'Total',
+      'Total Expenses',
       '',
       '',
-      formatMinorToMajorDecimal(totalMinor),
+      '',
+      formatMinorToMajorDecimal(totalExpenseMinor),
+      '',
+      '',
+      '',
+    ]),
+  );
+  res.write(
+    formatCsvRow([
+      'Total Income',
+      '',
+      '',
+      '',
+      formatMinorToMajorDecimal(totalIncomeMinor),
+      '',
+      '',
+      '',
+    ]),
+  );
+  res.write(
+    formatCsvRow([
+      'Net Balance',
+      '',
+      '',
+      '',
+      formatMinorToMajorDecimal(totalIncomeMinor - totalExpenseMinor),
       '',
       '',
       '',

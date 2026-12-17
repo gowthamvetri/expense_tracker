@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import {
-  EXPENSE_CATEGORIES,
+  ALL_TRANSACTION_CATEGORIES,
   PAYMENT_METHODS,
+  TRANSACTION_TYPES,
 } from '@/types/expenses/expense.types';
 
 export const expenseFormSchema = z.object({
+  type: z.enum(TRANSACTION_TYPES).default('expense'),
   amount: z
     .string()
     .trim()
@@ -21,7 +23,7 @@ export const expenseFormSchema = z.object({
     .trim()
     .min(1, 'Title is required')
     .max(120, 'Title must be at most 120 characters'),
-  category: z.enum(EXPENSE_CATEGORIES),
+  category: z.enum(ALL_TRANSACTION_CATEGORIES),
   expenseDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Select a valid date'),

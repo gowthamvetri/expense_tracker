@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import {
   useCreateExpense,
@@ -36,7 +37,9 @@ import {
 import {
   EXPENSE_CATEGORIES,
   Expense,
+  INCOME_CATEGORIES,
   PAYMENT_METHODS,
+  TransactionType,
 } from '@/types/expenses/expense.types';
 import { CATEGORY_META } from './categories';
 import { DatePickerField } from './date-picker-field';
@@ -61,6 +64,7 @@ export function ExpenseDialog({
   const form = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseFormSchema),
     defaultValues: {
+      type: 'expense',
       amount: '',
       title: '',
       category: 'food',
@@ -70,10 +74,15 @@ export function ExpenseDialog({
     },
   });
 
+  const currentType = form.watch('type');
+  const availableCategories =
+    currentType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+
   React.useEffect(() => {
     if (open) {
       if (expense) {
         form.reset({
+          type: expense.type ?? 'expense',
           amount: fromMinor(expense.amountMinor),
           title: expense.title,
           category: expense.category,
@@ -83,6 +92,7 @@ export function ExpenseDialog({
         });
       } else {
         form.reset({
+          type: 'expense',
           amount: '',
           title: '',
           category: 'food',
@@ -94,10 +104,16 @@ export function ExpenseDialog({
     }
   }, [open, expense, form]);
 
+  const handleTypeChange = (nextType: TransactionType) => {
+    form.setValue('type', nextType);
+    form.setValue('category', nextType === 'income' ? 'salary' : 'food');
+  };
+
   const isPending = createExpense.isPending || updateExpense.isPending;
 
   const onSubmit = (values: ExpenseFormValues) => {
     const payload = {
+      type: values.type,
       title: values.title.trim(),
       amountMinor: toMinor(values.amount),
       category: values.category,
@@ -145,10 +161,27 @@ export function ExpenseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit expense' : 'Add expense'}</DialogTitle>
+          <DialogTitle>
+            {isEditing
+              ? currentType === 'income'
+                ? 'Edit income'
+                : 'Edit expense'
+              : currentType === 'income'
+                ? 'Add income'
+                : 'Add expense'}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <Tabs
+            value={currentType}
+            onValueChange={(v) => handleTypeChange(v as TransactionType)}
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="expense">Expense</TabsTrigger>
+              <TabsTrigger value="income">Income</TabsTrigger>
+            </TabsList>
+          </Tabs>
           <div className="space-y-1.5">
             <Label htmlFor="expense-amount">Amount (₹) *</Label>
             <div className="relative">
@@ -198,7 +231,7 @@ export function ExpenseDialog({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {EXPENSE_CATEGORIES.map((cat) => (
+                      {availableCategories.map((cat) => (
                         <SelectItem key={cat} value={cat}>
                           {CATEGORY_META[cat].label}
                         </SelectItem>
@@ -282,7 +315,11 @@ export function ExpenseDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? 'Saving...' : 'Save expense'}
+              {isPending
+                ? 'Saving...'
+                : currentType === 'income'
+                  ? 'Save income'
+                  : 'Save expense'}
             </Button>
           </DialogFooter>
         </form>

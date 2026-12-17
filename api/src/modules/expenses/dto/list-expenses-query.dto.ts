@@ -8,8 +8,15 @@ import {
   MaxLength,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
+import {
+  TRANSACTION_TYPES,
+  TransactionType,
+} from '../../../common/constants/expense-categories';
 
 export class ListExpensesQueryDto extends PaginationQueryDto {
+  @IsOptional()
+  @IsIn(TRANSACTION_TYPES)
+  type?: TransactionType;
   @IsOptional()
   @IsString()
   @Matches(/^\d{4}-\d{2}$/, { message: 'month must be YYYY-MM' })

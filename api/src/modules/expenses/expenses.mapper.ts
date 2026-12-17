@@ -1,4 +1,7 @@
-import { ExpenseCategory } from '../../common/constants/expense-categories';
+import {
+  TransactionCategory,
+  TransactionType,
+} from '../../common/constants/expense-categories';
 import { PaymentMethod } from '../../common/constants/payment-methods';
 import { formatUtcDateToYmd } from '../../common/utils/date.util';
 import { UserDocument } from '../users/schemas/user.schema';
@@ -7,10 +10,11 @@ import { ExpenseDocument } from './schemas/expense.schema';
 export interface ExpenseShape {
   id: string;
   familyId: string;
+  type: TransactionType;
   title: string;
   amountMinor: number;
   currency: 'INR';
-  category: ExpenseCategory;
+  category: TransactionCategory;
   expenseDate: string;
   paymentMethod?: PaymentMethod;
   notes?: string;
@@ -33,6 +37,7 @@ export function mapExpenseToShape(
     | '_id'
     | 'familyId'
     | 'createdBy'
+    | 'type'
     | 'title'
     | 'amountMinor'
     | 'currency'
@@ -54,6 +59,7 @@ export function mapExpenseToShape(
   return {
     id: doc._id.toString(),
     familyId: doc.familyId.toString(),
+    type: doc.type ?? 'expense',
     title: doc.title,
     amountMinor: doc.amountMinor,
     currency: doc.currency,

@@ -14,8 +14,13 @@ export function useExpenseFilters() {
     const limitRaw = Number(searchParams.get('limit') ?? '20');
     const sortParam = searchParams.get('sort');
     const orderParam = searchParams.get('order');
+    const typeParam = searchParams.get('type');
 
     return {
+      type:
+        typeParam === 'expense' || typeParam === 'income'
+          ? typeParam
+          : undefined,
       page: Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1,
       limit:
         Number.isFinite(limitRaw) && limitRaw > 0 && limitRaw <= 100

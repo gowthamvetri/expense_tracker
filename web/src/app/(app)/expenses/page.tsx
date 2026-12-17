@@ -45,7 +45,8 @@ function ExpensesPageContent() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <ExpenseFiltersBar
-          q={filters.q}
+          type={filters.type}
+        q={filters.q}
           category={filters.category}
           memberId={filters.memberId}
           sort={filters.sort}
