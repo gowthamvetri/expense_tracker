@@ -183,24 +183,42 @@ export function DashboardView() {
       </CardHeader>
       <CardContent className="min-w-0 space-y-3">
         {topCategories.map((cat) => {
-          const pct = summary.totalMinor
-            ? Math.round((cat.totalMinor / summary.totalMinor) * 100)
-            : 0;
+          const isIncome = cat.type === 'income';
+          const baseTotal = isIncome
+            ? summary.totalIncomeMinor || 1
+            : summary.totalMinor || 1;
+          const pct = Math.round((cat.totalMinor / baseTotal) * 100);
           const barWidth = Math.max(
             4,
             Math.round((cat.totalMinor / maxCategoryMinor) * 100),
           );
           const meta = CATEGORY_META[cat.category] ?? CATEGORY_META.other;
           return (
-            <div key={cat.category} className="space-y-1">
+            <div key={`${cat.type}-${cat.category}`} className="space-y-1">
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="truncate font-medium">{meta.label}</span>
-                <span className="shrink-0 text-muted-foreground tabular-nums">
+                <span className="truncate font-medium">
+                  {meta.label}
+                  {isIncome ? (
+                    <span className="ml-1.5 text-xs font-normal text-emerald-600 dark:text-emerald-400">
+                      (Income)
+                    </span>
+                  ) : null}
+                </span>
+                <span
+                  className={
+                    isIncome
+                      ? 'shrink-0 text-emerald-600 dark:text-emerald-400 tabular-nums'
+                      : 'shrink-0 text-muted-foreground tabular-nums'
+                  }
+                >
+                  {isIncome ? '+' : ''}
                   <MoneyText
                     amountMinor={cat.totalMinor}
                     currency={summary.currency}
                   />{' '}
-                  <span className="text-xs">({pct}%)</span>
+                  <span className="text-xs text-muted-foreground">
+                    ({pct}%)
+                  </span>
                 </span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -355,7 +373,7 @@ export function DashboardView() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Spending by member</CardTitle>
+                <CardTitle>Activity by member</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {summary.byMember.map((mem) => {
@@ -363,9 +381,11 @@ export function DashboardView() {
                     4,
                     Math.round((mem.totalMinor / maxMemberMinor) * 100),
                   );
+                  const expMinor = mem.expenseMinor ?? mem.totalMinor;
+                  const incMinor = mem.incomeMinor ?? 0;
                   return (
                     <div key={mem.userId} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                         <div className="flex items-center gap-2">
                           <MemberAvatar name={mem.name} className="h-6 w-6" />
                           <span className="font-medium">
@@ -377,10 +397,27 @@ export function DashboardView() {
                             ) : null}
                           </span>
                         </div>
-                        <MoneyText
-                          amountMinor={mem.totalMinor}
-                          currency={summary.currency}
-                        />
+                        <div className="flex items-center gap-3 text-xs tabular-nums">
+                          {expMinor > 0 ? (
+                            <span className="text-muted-foreground">
+                              Spent:{' '}
+                              <MoneyText
+                                amountMinor={expMinor}
+                                currency={summary.currency}
+                                className="text-foreground"
+                              />
+                            </span>
+                          ) : null}
+                          {incMinor > 0 ? (
+                            <span className="text-emerald-600 dark:text-emerald-400">
+                              +
+                              <MoneyText
+                                amountMinor={incMinor}
+                                currency={summary.currency}
+                              />
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
                       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                         <div

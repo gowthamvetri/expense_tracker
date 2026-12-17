@@ -1,4 +1,8 @@
-import { Expense, TransactionCategory } from '../expenses/expense.types';
+import {
+  Expense,
+  TransactionCategory,
+  TransactionType,
+} from '../expenses/expense.types';
 
 export interface MonthListItem {
   month: string;
@@ -18,6 +22,7 @@ export interface MonthlySummary {
   topCategory: { category: TransactionCategory; totalMinor: number } | null;
   byCategory: Array<{
     category: TransactionCategory;
+    type: TransactionType;
     totalMinor: number;
     count: number;
   }>;
@@ -25,6 +30,8 @@ export interface MonthlySummary {
     userId: string;
     name: string;
     totalMinor: number;
+    expenseMinor: number;
+    incomeMinor: number;
     count: number;
     isActiveMember: boolean;
   }>;

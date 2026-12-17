@@ -2,7 +2,10 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Response } from 'express';
 import { Model, Types } from 'mongoose';
-import { TransactionCategory } from '../../common/constants/expense-categories';
+import {
+  TransactionCategory,
+  TransactionType,
+} from '../../common/constants/expense-categories';
 import { ERROR_CODES } from '../../common/constants/error-codes';
 import { AppException } from '../../common/exceptions/app.exception';
 import {
@@ -46,6 +49,7 @@ export interface MonthlySummaryResponse {
   topCategory: { category: TransactionCategory; totalMinor: number } | null;
   byCategory: Array<{
     category: TransactionCategory;
+    type: TransactionType;
     totalMinor: number;
     count: number;
   }>;
@@ -53,6 +57,8 @@ export interface MonthlySummaryResponse {
     userId: string;
     name: string;
     totalMinor: number;
+    expenseMinor: number;
+    incomeMinor: number;
     count: number;
     isActiveMember: boolean;
   }>;
@@ -164,13 +170,15 @@ export class ReportsService {
             count: number;
           }>;
           byCategory: Array<{
-            _id: TransactionCategory;
+            _id: { category: TransactionCategory; type: TransactionType };
             totalMinor: number;
             count: number;
           }>;
           byMember: Array<{
             _id: Types.ObjectId;
             totalMinor: number;
+            expenseMinor: number;
+            incomeMinor: number;
             count: number;
           }>;
           daily: Array<{
@@ -215,22 +223,41 @@ export class ReportsService {
                 },
               ],
               byCategory: [
-                { $match: { type: { $ne: 'income' } } },
                 {
                   $group: {
-                    _id: '$category',
+                    _id: {
+                      category: '$category',
+                      type: { $ifNull: ['$type', 'expense'] },
+                    },
                     totalMinor: { $sum: '$amountMinor' },
                     count: { $sum: 1 },
                   },
                 },
-                { $sort: { totalMinor: -1, _id: 1 } },
+                { $sort: { totalMinor: -1, '_id.category': 1 } },
               ],
               byMember: [
-                { $match: { type: { $ne: 'income' } } },
                 {
                   $group: {
                     _id: '$createdBy',
                     totalMinor: { $sum: '$amountMinor' },
+                    expenseMinor: {
+                      $sum: {
+                        $cond: [
+                          { $ne: ['$type', 'income'] },
+                          '$amountMinor',
+                          0,
+                        ],
+                      },
+                    },
+                    incomeMinor: {
+                      $sum: {
+                        $cond: [
+                          { $eq: ['$type', 'income'] },
+                          '$amountMinor',
+                          0,
+                        ],
+                      },
+                    },
                     count: { $sum: 1 },
                   },
                 },
@@ -302,13 +329,19 @@ export class ReportsService {
     const previousMonthTotalMinor = prevTotals[0]?.totalMinor ?? 0;
 
     const byCategory = facet.byCategory.map((c) => ({
-      category: c._id,
+      category: c._id.category,
+      type: c._id.type ?? 'expense',
       totalMinor: c.totalMinor,
       count: c.count,
     }));
 
-    const topCategory =
-      byCategory.length > 0
+    const topExpenseCategory = byCategory.find((c) => c.type === 'expense');
+    const topCategory = topExpenseCategory
+      ? {
+          category: topExpenseCategory.category,
+          totalMinor: topExpenseCategory.totalMinor,
+        }
+      : byCategory.length > 0
         ? { category: byCategory[0].category, totalMinor: byCategory[0].totalMinor }
         : null;
 
@@ -324,6 +357,8 @@ export class ReportsService {
         userId: uid,
         name: usersMap.get(uid)?.name ?? 'Former member',
         totalMinor: m.totalMinor,
+        expenseMinor: m.expenseMinor,
+        incomeMinor: m.incomeMinor,
         count: m.count,
         isActiveMember: activeMemberIds.has(uid),
       };
