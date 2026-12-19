@@ -15,6 +15,7 @@ import { jwtConfig } from './config/jwt.config';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
+import { EntriesModule } from './modules/entries/entries.module';
 import { FamiliesModule } from './modules/families/families.module';
 import { HealthModule } from './modules/health/health.module';
 import { InvitationsModule } from './modules/invitations/invitations.module';
@@ -38,6 +39,7 @@ import { UsersModule } from './modules/users/users.module';
     FamiliesModule,
     InvitationsModule,
     ExpensesModule,
+    EntriesModule,
     ReportsModule,
   ],
   providers: [

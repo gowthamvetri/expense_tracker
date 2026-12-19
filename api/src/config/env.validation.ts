@@ -11,6 +11,8 @@ const envSchema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
   CORS_ORIGINS: z.string().default('http://localhost:3000'),
   WEB_URL: z.string().url().default('http://localhost:3000'),
+  GOOGLE_SCRIPT_URL: z.string().url().optional().or(z.literal('')),
+  GOOGLE_SHEETS_SECRET: z.string().optional(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
