@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-request.interface';
@@ -22,14 +23,17 @@ export class EntriesController {
   constructor(private readonly entriesService: EntriesService) {}
 
   @Get()
-  async list(@CurrentUser() user: AuthenticatedUser) {
-    const raw = await this.entriesService.list(user);
+  async list(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('familyId') familyId?: string,
+  ) {
+    const raw = await this.entriesService.list(user, familyId);
     const items = raw.map((e) => {
       const canManage =
         e.submittedBy.toLowerCase() === user.email.toLowerCase();
       return {
         id: e.id,
-        familyId: 'default',
+        familyId: familyId || 'default',
         type: e.type,
         title: e.title,
         amountMinor: e.amountMinor,
@@ -65,12 +69,13 @@ export class EntriesController {
   async create(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: unknown,
+    @Query('familyId') familyId?: string,
   ) {
     const parsed = createEntrySchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException(parsed.error.flatten());
     }
-    return this.entriesService.create(user, parsed.data);
+    return this.entriesService.create(user, parsed.data, familyId);
   }
 
   @Patch(':id')
@@ -78,19 +83,21 @@ export class EntriesController {
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
     @Body() body: unknown,
+    @Query('familyId') familyId?: string,
   ) {
     const parsed = updateEntrySchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException(parsed.error.flatten());
     }
-    return this.entriesService.update(user, id, parsed.data);
+    return this.entriesService.update(user, id, parsed.data, familyId);
   }
 
   @Delete(':id')
   async remove(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
+    @Query('familyId') familyId?: string,
   ) {
-    return this.entriesService.remove(user, id);
+    return this.entriesService.remove(user, id, familyId);
   }
 }

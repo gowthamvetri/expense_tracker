@@ -23,7 +23,7 @@ export async function getExpenses(
   );
   const { data } = await api.get<
     ApiSuccessResponse<{ items: Expense[] }, PaginationMeta>
-  >('/entries', { params });
+  >('/entries', { params: { ...params, familyId: _familyId } });
 
   return {
     items: data.data.items,
@@ -54,7 +54,7 @@ export async function createExpense(
 ): Promise<Expense> {
   const { data } = await api.post<
     ApiSuccessResponse<{ entryId: string; submittedAt: string }>
-  >('/entries', payload);
+  >('/entries', payload, { params: { familyId: _familyId } });
 
   return {
     id: data.data.entryId,
@@ -83,13 +83,17 @@ export async function updateExpense(
   expenseId: string,
   payload: UpdateExpensePayload,
 ): Promise<Expense> {
-  await api.patch(`/entries/${expenseId}`, payload);
-  return getExpense('default', expenseId);
+  await api.patch(`/entries/${expenseId}`, payload, {
+    params: { familyId: _familyId },
+  });
+  return getExpense(_familyId, expenseId);
 }
 
 export async function deleteExpense(
   _familyId: string,
   expenseId: string,
 ): Promise<void> {
-  await api.delete(`/entries/${expenseId}`);
+  await api.delete(`/entries/${expenseId}`, {
+    params: { familyId: _familyId },
+  });
 }

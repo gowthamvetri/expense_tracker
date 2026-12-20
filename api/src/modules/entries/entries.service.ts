@@ -127,8 +127,9 @@ export class EntriesService {
   async create(
     user: AuthenticatedUser,
     input: CreateEntryDto,
+    familyId?: string,
   ): Promise<{ entryId: string; submittedAt: string }> {
-    const { scriptUrl, secret } = await this.getSheetsConfig();
+    const { scriptUrl, secret } = await this.getSheetsConfig(familyId);
     if (scriptUrl && secret) {
       const data = await this.postToSheets<{
         entryId: string;
@@ -172,8 +173,9 @@ export class EntriesService {
     user: AuthenticatedUser,
     entryId: string,
     input: UpdateEntryDto,
+    familyId?: string,
   ): Promise<{ entryId: string }> {
-    const { scriptUrl, secret } = await this.getSheetsConfig();
+    const { scriptUrl, secret } = await this.getSheetsConfig(familyId);
     if (scriptUrl && secret) {
       await this.postToSheets(scriptUrl, secret, {
         action: 'update',
@@ -204,8 +206,9 @@ export class EntriesService {
   async remove(
     user: AuthenticatedUser,
     entryId: string,
+    familyId?: string,
   ): Promise<{ entryId: string }> {
-    const { scriptUrl, secret } = await this.getSheetsConfig();
+    const { scriptUrl, secret } = await this.getSheetsConfig(familyId);
     if (scriptUrl && secret) {
       await this.postToSheets(scriptUrl, secret, {
         action: 'delete',
