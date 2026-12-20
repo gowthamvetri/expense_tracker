@@ -6,7 +6,6 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { EmptyState } from '@/components/common/empty-state';
 import { MemberAvatar } from '@/components/common/member-avatar';
 import { MoneyText } from '@/components/common/money-text';
-import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
