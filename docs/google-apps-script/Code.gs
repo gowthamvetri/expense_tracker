@@ -119,6 +119,24 @@ function handleList(payload) {
   return jsonResponse({ success: true, entries: entries });
 }
 
+function generateNextEntryId(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) {
+    return "EN001";
+  }
+  const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  let maxNum = 0;
+  for (let i = 0; i < ids.length; i++) {
+    const match = /^EN(\d+)$/i.exec(String(ids[i][0] || "").trim());
+    if (match) {
+      const num = parseInt(match[1], 10);
+      if (num > maxNum) maxNum = num;
+    }
+  }
+  const next = maxNum + 1;
+  return "EN" + String(next).padStart(3, "0");
+}
+
 function handleCreate(payload) {
   const entry = payload.entry;
   if (!entry || !entry.title || !entry.submittedBy) {
@@ -126,7 +144,7 @@ function handleCreate(payload) {
   }
 
   const sheet = getEntriesSheet();
-  const entryId = Utilities.getUuid();
+  const entryId = generateNextEntryId(sheet);
   const now = new Date();
 
   sheet.appendRow([

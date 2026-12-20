@@ -6,6 +6,18 @@ export const createFamilySchema = z.object({
     .trim()
     .min(2, 'Family name must be at least 2 characters')
     .max(60, 'Family name must be at most 60 characters'),
+  googleScriptUrl: z
+    .string()
+    .trim()
+    .url('Enter a valid Google Apps Script Web App URL')
+    .optional()
+    .or(z.literal('')),
+  googleSheetsSecret: z
+    .string()
+    .trim()
+    .max(256, 'Secret is too long')
+    .optional()
+    .or(z.literal('')),
 });
 
 export type CreateFamilyFormValues = z.infer<typeof createFamilySchema>;

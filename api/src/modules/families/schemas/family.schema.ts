@@ -17,6 +17,12 @@ export class Family {
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   createdBy!: Types.ObjectId;
 
+  @Prop({ trim: true })
+  googleScriptUrl?: string;
+
+  @Prop({ trim: true })
+  googleSheetsSecret?: string;
+
   createdAt!: Date;
   updatedAt!: Date;
 }

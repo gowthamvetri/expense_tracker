@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { DataTablePagination } from '@/components/common/data-table-pagination';
 import { ErrorState } from '@/components/common/error-state';
 import { MoneyText } from '@/components/common/money-text';
-import { AddExpenseButton } from '@/components/expenses/add-expense-button';
 import { ExpenseFiltersBar } from '@/components/expenses/expense-filters';
 import { ExpenseTable } from '@/components/expenses/expense-table';
 import { PageHeader } from '@/components/layout/page-header';
@@ -29,7 +28,6 @@ function ExpensesPageContent() {
       <PageHeader
         title="All transactions"
         description={`All expenses for ${activeFamily?.name ?? 'your family'}`}
-        actions={<AddExpenseButton />}
       />
 
       <Tabs value="all">

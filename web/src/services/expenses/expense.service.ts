@@ -13,7 +13,7 @@ export interface ExpenseListResult {
 }
 
 export async function getExpenses(
-  familyId: string,
+  _familyId: string,
   filters: ExpenseFilters,
 ): Promise<ExpenseListResult> {
   const params = Object.fromEntries(
@@ -23,7 +23,7 @@ export async function getExpenses(
   );
   const { data } = await api.get<
     ApiSuccessResponse<{ items: Expense[] }, PaginationMeta>
-  >(`/families/${familyId}/expenses`, { params });
+  >('/entries', { params });
 
   return {
     items: data.data.items,
@@ -40,38 +40,56 @@ export async function getExpense(
   familyId: string,
   expenseId: string,
 ): Promise<Expense> {
-  const { data } = await api.get<ApiSuccessResponse<{ expense: Expense }>>(
-    `/families/${familyId}/expenses/${expenseId}`,
-  );
-  return data.data.expense;
+  const list = await getExpenses(familyId, { limit: 100 });
+  const found = list.items.find((e) => e.id === expenseId);
+  if (!found) {
+    throw new Error('Entry not found');
+  }
+  return found;
 }
 
 export async function createExpense(
-  familyId: string,
+  _familyId: string,
   payload: CreateExpensePayload,
 ): Promise<Expense> {
-  const { data } = await api.post<ApiSuccessResponse<{ expense: Expense }>>(
-    `/families/${familyId}/expenses`,
-    payload,
-  );
-  return data.data.expense;
+  const { data } = await api.post<
+    ApiSuccessResponse<{ entryId: string; submittedAt: string }>
+  >('/entries', payload);
+
+  return {
+    id: data.data.entryId,
+    familyId: 'default',
+    type: payload.type ?? 'expense',
+    title: payload.title,
+    amountMinor: payload.amountMinor,
+    currency: 'INR',
+    category: payload.category,
+    expenseDate: payload.expenseDate,
+    paymentMethod: payload.paymentMethod,
+    notes: payload.notes,
+    createdBy: {
+      id: 'me',
+      name: 'Me',
+      isActiveMember: true,
+    },
+    permissions: { canEdit: true, canDelete: true },
+    createdAt: data.data.submittedAt,
+    updatedAt: data.data.submittedAt,
+  };
 }
 
 export async function updateExpense(
-  familyId: string,
+  _familyId: string,
   expenseId: string,
   payload: UpdateExpensePayload,
 ): Promise<Expense> {
-  const { data } = await api.patch<ApiSuccessResponse<{ expense: Expense }>>(
-    `/families/${familyId}/expenses/${expenseId}`,
-    payload,
-  );
-  return data.data.expense;
+  await api.patch(`/entries/${expenseId}`, payload);
+  return getExpense('default', expenseId);
 }
 
 export async function deleteExpense(
-  familyId: string,
+  _familyId: string,
   expenseId: string,
 ): Promise<void> {
-  await api.delete(`/families/${familyId}/expenses/${expenseId}`);
+  await api.delete(`/entries/${expenseId}`);
 }

@@ -1,18 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { MoreHorizontal, Pencil, Receipt, Trash2 } from 'lucide-react';
+import { Receipt } from 'lucide-react';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { EmptyState } from '@/components/common/empty-state';
 import { MemberAvatar } from '@/components/common/member-avatar';
 import { MoneyText } from '@/components/common/money-text';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
   Table,
   TableBody,
@@ -26,7 +20,6 @@ import { useActiveFamily } from '@/hooks/families/use-active-family';
 import { formatFullDate } from '@/lib/date';
 import { formatMoney } from '@/lib/money';
 import { Expense } from '@/types/expenses/expense.types';
-import { AddExpenseButton } from './add-expense-button';
 import { CategoryChip } from './category-chip';
 import { ExpenseDetailSheet } from './expense-detail-sheet';
 import { ExpenseDialog } from './expense-dialog';
@@ -55,7 +48,6 @@ export function ExpenseTable({
         icon={<Receipt className="h-6 w-6" />}
         title="No expenses found"
         description="Add an expense or adjust your filters to see transactions."
-        action={<AddExpenseButton label="Add first expense" />}
       />
     );
   }
@@ -130,42 +122,6 @@ export function ExpenseTable({
                       currency={exp.currency}
                     />
                   )}
-                </TableCell>
-                <TableCell
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-right"
-                >
-                  {exp.permissions.canEdit || exp.permissions.canDelete ? (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Actions for ${exp.title}`}
-                          className="h-8 w-8 opacity-70 group-hover:opacity-100"
-                        >
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {exp.permissions.canEdit ? (
-                          <DropdownMenuItem onClick={() => setEditing(exp)}>
-                            <Pencil className="mr-2 h-4 w-4" />
-                            Edit
-                          </DropdownMenuItem>
-                        ) : null}
-                        {exp.permissions.canDelete ? (
-                          <DropdownMenuItem
-                            onClick={() => setDeleting(exp)}
-                            className="text-destructive focus:text-destructive"
-                          >
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Delete
-                          </DropdownMenuItem>
-                        ) : null}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  ) : null}
                 </TableCell>
               </TableRow>
             ))}

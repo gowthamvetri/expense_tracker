@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { MoneyText } from '@/components/common/money-text';
-import { AddExpenseButton } from '@/components/expenses/add-expense-button';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -27,7 +26,6 @@ export function MonthListView() {
       <PageHeader
         title="Monthly expenses"
         description={`Browse spending by month for ${activeFamily?.name ?? 'your family'}`}
-        actions={<AddExpenseButton />}
       />
 
       <Tabs value="monthly">
@@ -54,7 +52,6 @@ export function MonthListView() {
           icon={<Calendar className="h-6 w-6" />}
           title="No monthly records yet"
           description="Add your first expense to start building monthly history."
-          action={<AddExpenseButton label="Add first expense" />}
         />
       ) : (
         <div className="space-y-2.5">

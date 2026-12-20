@@ -9,6 +9,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../../common/interfaces/authenticated-request.interface';
 import { SkipEnvelope } from '../../common/decorators/skip-envelope.decorator';
 import { ParseObjectIdPipe } from '../../common/pipes/parse-object-id.pipe';
 import { FamilyMemberGuard } from '../memberships/guards/family-member.guard';
@@ -22,8 +23,11 @@ export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
   @Get('monthly')
-  async getMonthsList(@Param('familyId', ParseObjectIdPipe) familyId: string) {
-    const items = await this.reportsService.getMonthsList(familyId);
+  async getMonthsList(
+    @Param('familyId', ParseObjectIdPipe) familyId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    const items = await this.reportsService.getMonthsList(familyId, user);
     return { items };
   }
 
@@ -32,8 +36,9 @@ export class ReportsController {
     @Param('familyId', ParseObjectIdPipe) familyId: string,
     @Param('year') year: string,
     @Param('month') month: string,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.reportsService.getMonthlySummary(familyId, year, month);
+    return this.reportsService.getMonthlySummary(familyId, year, month, user);
   }
 
   @Get('monthly/:year/:month/days')
@@ -41,14 +46,14 @@ export class ReportsController {
     @Param('familyId', ParseObjectIdPipe) familyId: string,
     @Param('year') year: string,
     @Param('month') month: string,
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: AuthenticatedUser,
     @Query() query: MonthlyDaysQueryDto,
   ) {
     return this.reportsService.getMonthlyDays(
       familyId,
       year,
       month,
-      userId,
+      user,
       query,
     );
   }
@@ -58,6 +63,7 @@ export class ReportsController {
   @Get('export')
   async exportReport(
     @Param('familyId', ParseObjectIdPipe) familyId: string,
+    @CurrentUser() user: AuthenticatedUser,
     @Query() query: ExportQueryDto,
     @Res() res: Response,
   ): Promise<void> {
@@ -65,6 +71,7 @@ export class ReportsController {
       familyId,
       query.month,
       query.format,
+      user,
       res,
     );
   }

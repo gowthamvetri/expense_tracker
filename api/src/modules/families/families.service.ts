@@ -76,6 +76,12 @@ export class FamiliesService {
               currency: dto.currency ?? 'INR',
               timezone: 'Asia/Kolkata',
               createdBy: new Types.ObjectId(userId),
+              ...(dto.googleScriptUrl
+                ? { googleScriptUrl: dto.googleScriptUrl }
+                : {}),
+              ...(dto.googleSheetsSecret
+                ? { googleSheetsSecret: dto.googleSheetsSecret }
+                : {}),
             },
           ],
           { session },

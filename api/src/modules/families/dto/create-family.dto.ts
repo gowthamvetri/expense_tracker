@@ -1,5 +1,12 @@
 import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUrl,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class CreateFamilyDto {
   @IsString()
@@ -11,4 +18,15 @@ export class CreateFamilyDto {
   @IsOptional()
   @IsIn(['INR'])
   currency?: 'INR';
+
+  @IsOptional()
+  @IsUrl({ require_tld: false })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  googleScriptUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @MaxLength(256)
+  googleSheetsSecret?: string;
 }

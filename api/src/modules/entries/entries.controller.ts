@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-request.interface';
+import { formatUtcDateToYmd } from '../../common/utils/date.util';
 import {
   createEntrySchema,
   EntriesService,
@@ -22,7 +23,41 @@ export class EntriesController {
 
   @Get()
   async list(@CurrentUser() user: AuthenticatedUser) {
-    const items = await this.entriesService.list(user);
+    const raw = await this.entriesService.list(user);
+    const items = raw.map((e) => {
+      const canManage =
+        e.submittedBy.toLowerCase() === user.email.toLowerCase();
+      return {
+        id: e.id,
+        familyId: 'default',
+        type: e.type,
+        title: e.title,
+        amountMinor: e.amountMinor,
+        currency: e.currency,
+        category: e.category,
+        expenseDate: (() => {
+          if (!e.expenseDate) return '';
+          if (/^\d{4}-\d{2}-\d{2}$/.test(e.expenseDate)) return e.expenseDate;
+          const d = new Date(e.expenseDate);
+          return Number.isNaN(d.getTime())
+            ? e.expenseDate.slice(0, 10)
+            : formatUtcDateToYmd(d);
+        })(),
+        paymentMethod: e.paymentMethod || undefined,
+        notes: e.notes || undefined,
+        createdBy: {
+          id: e.submittedBy,
+          name: e.userName || e.submittedBy,
+          isActiveMember: true,
+        },
+        permissions: {
+          canEdit: canManage,
+          canDelete: canManage,
+        },
+        createdAt: e.submittedAt,
+        updatedAt: e.updatedAt || e.submittedAt,
+      };
+    });
     return { items };
   }
 

@@ -33,7 +33,7 @@ export function ExpenseDetailSheet({
 
   return (
     <Sheet open={Boolean(expense)} onOpenChange={onOpenChange}>
-      <SheetContent>
+      <SheetContent className="px-6">
         <SheetHeader>
           <SheetTitle className="pr-6">{expense.title}</SheetTitle>
           <SheetDescription>

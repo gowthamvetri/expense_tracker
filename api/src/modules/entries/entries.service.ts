@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-request.interface';
+import { FamiliesService } from '../families/families.service';
 
 export const createEntrySchema = z.object({
   type: z.enum(['expense', 'income']).default('expense'),
@@ -44,9 +45,23 @@ export interface SheetEntry {
 export class EntriesService {
   private readonly memoryEntries: SheetEntry[] = [];
 
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly familiesService: FamiliesService,
+  ) {}
 
-  private getSheetsConfig(): { scriptUrl?: string; secret?: string } {
+  private async getSheetsConfig(
+    familyId?: string,
+  ): Promise<{ scriptUrl?: string; secret?: string }> {
+    if (familyId && familyId !== 'default') {
+      const family = await this.familiesService.findById(familyId);
+      if (family?.googleScriptUrl && family?.googleSheetsSecret) {
+        return {
+          scriptUrl: family.googleScriptUrl.trim(),
+          secret: family.googleSheetsSecret.trim(),
+        };
+      }
+    }
     return {
       scriptUrl: this.configService.get<string>('GOOGLE_SCRIPT_URL')?.trim(),
       secret: this.configService.get<string>('GOOGLE_SHEETS_SECRET')?.trim(),
@@ -86,8 +101,11 @@ export class EntriesService {
     return data;
   }
 
-  async list(user: AuthenticatedUser): Promise<SheetEntry[]> {
-    const { scriptUrl, secret } = this.getSheetsConfig();
+  async list(
+    user: AuthenticatedUser,
+    familyId?: string,
+  ): Promise<SheetEntry[]> {
+    const { scriptUrl, secret } = await this.getSheetsConfig(familyId);
     if (scriptUrl && secret) {
       const data = await this.postToSheets<{ entries: SheetEntry[] }>(
         scriptUrl,
@@ -110,7 +128,7 @@ export class EntriesService {
     user: AuthenticatedUser,
     input: CreateEntryDto,
   ): Promise<{ entryId: string; submittedAt: string }> {
-    const { scriptUrl, secret } = this.getSheetsConfig();
+    const { scriptUrl, secret } = await this.getSheetsConfig();
     if (scriptUrl && secret) {
       const data = await this.postToSheets<{
         entryId: string;
@@ -121,7 +139,7 @@ export class EntriesService {
           ...input,
           currency: 'INR',
           submittedBy: user.email,
-          userName: user.email,
+          userName: user.name || user.email,
         },
       });
       return {
@@ -136,7 +154,7 @@ export class EntriesService {
       id: entryId,
       submittedAt: now,
       submittedBy: user.email,
-      userName: user.email,
+      userName: user.name || user.email,
       type: input.type,
       title: input.title,
       amountMinor: input.amountMinor,
@@ -155,7 +173,7 @@ export class EntriesService {
     entryId: string,
     input: UpdateEntryDto,
   ): Promise<{ entryId: string }> {
-    const { scriptUrl, secret } = this.getSheetsConfig();
+    const { scriptUrl, secret } = await this.getSheetsConfig();
     if (scriptUrl && secret) {
       await this.postToSheets(scriptUrl, secret, {
         action: 'update',
@@ -187,7 +205,7 @@ export class EntriesService {
     user: AuthenticatedUser,
     entryId: string,
   ): Promise<{ entryId: string }> {
-    const { scriptUrl, secret } = this.getSheetsConfig();
+    const { scriptUrl, secret } = await this.getSheetsConfig();
     if (scriptUrl && secret) {
       await this.postToSheets(scriptUrl, secret, {
         action: 'delete',

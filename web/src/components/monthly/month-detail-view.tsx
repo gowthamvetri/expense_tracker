@@ -7,10 +7,8 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { MoneyText } from '@/components/common/money-text';
 import { MonthNavigator } from '@/components/common/month-navigator';
-import { AddExpenseButton } from '@/components/expenses/add-expense-button';
 import { ExpenseFiltersBar } from '@/components/expenses/expense-filters';
 import { DayGroup } from '@/components/reports/day-group';
-import { ExportMenu } from '@/components/reports/export-menu';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useExpenseFilters } from '@/hooks/expenses/use-expense-filters';
@@ -49,8 +47,6 @@ export function MonthDetailView({ month }: MonthDetailViewProps) {
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ExportMenu month={month} />
-          <AddExpenseButton />
         </div>
       </div>
 
@@ -98,7 +94,6 @@ export function MonthDetailView({ month }: MonthDetailViewProps) {
           icon={<Receipt className="h-6 w-6" />}
           title="No expenses for this month"
           description="Add an expense or clear filters to see daily spending."
-          action={<AddExpenseButton label="Add expense" />}
         />
       ) : (
         <div className="space-y-6">

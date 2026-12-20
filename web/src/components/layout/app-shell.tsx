@@ -72,6 +72,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   return (
@@ -115,7 +116,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2">
-            <AddExpenseButton className="hidden sm:inline-flex" />
+            {pathname === ROUTES.DASHBOARD && (
+              <AddExpenseButton className="hidden sm:inline-flex" />
+            )}
             <ThemeToggle />
             <UserMenu />
           </div>
@@ -128,7 +131,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile floating add button */}
       <div className="fixed bottom-20 right-4 z-30 md:hidden">
-        <AddExpenseButton size="lg" className="rounded-full shadow-md" />
+        {pathname === ROUTES.DASHBOARD && (
+          <AddExpenseButton size="lg" className="rounded-full shadow-md" />
+        )}
       </div>
 
       {/* Mobile bottom navigation bar */}

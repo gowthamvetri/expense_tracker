@@ -27,7 +27,6 @@ import { AddExpenseButton } from '@/components/expenses/add-expense-button';
 import { CATEGORY_META } from '@/components/expenses/categories';
 import { CategoryChip } from '@/components/expenses/category-chip';
 import { PageHeader } from '@/components/layout/page-header';
-import { ExportMenu } from '@/components/reports/export-menu';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -245,7 +244,6 @@ export function DashboardView() {
         actions={
           <>
             <MonthNavigator month={month} onChange={setMonth} />
-            <ExportMenu month={month} />
           </>
         }
       />
