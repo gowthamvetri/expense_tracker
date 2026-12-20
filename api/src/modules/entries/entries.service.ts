@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import {
   ForbiddenException,
   Injectable,
@@ -149,7 +149,7 @@ export class EntriesService {
     }
 
     const now = new Date().toISOString();
-    const entryId = crypto.randomUUID();
+    const entryId = randomUUID();
     this.memoryEntries.unshift({
       id: entryId,
       submittedAt: now,
